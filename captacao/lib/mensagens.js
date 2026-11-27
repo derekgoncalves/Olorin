@@ -35,6 +35,20 @@ export function faixaPara(produto) {
   return p ? { nome: p.nome, faixa: p.faixa } : { nome: 'o ajuste', faixa: 'um valor fechado que eu te passo' };
 }
 
+// "na Padaria X" / "no Restaurante Y": artigo pela primeira palavra do nome.
+// Nome próprio sem pista (ex.: "Akure Physio") fica no feminino, como "a empresa".
+const MASCULINOS = /^(restaurante|bar|boteco|caf[eé]|sal[aã]o|studio|st[uú]dio|espa[cç]o|instituto|centro|consult[oó]rio|escrit[oó]rio|mercado|supermercado|minimercado|a[cç]ougue|hotel|hostel|pet|colégio|col[eé]gio|curso|grupo|ateli[eê]r?|laborat[oó]rio|posto|emp[oó]rio|armaz[eé]m|buffet|bistr[oô]|est[uú]dio|sindicato|clube|shopping|condom[ií]nio|dep[oó]sito|atacad[aã]o|atacado|varej[aã]o|brech[oó]|sacol[aã]o|hortifruti|bazar|box|petshop|pub|empor[ií]o|ponto|recanto|cantinho|cantin|cl[uú]be|escrit[oó]rio|gabinete|n[uú]cleo|hospital|a[cç]a[ií]|sushi|burger|lanche|espetinho|s[ií]tio|mundo|imp[eé]rio|reino|canto|ninho|lar|museu|parque|teatro|templo|est[uú]dio|ambulat[oó]rio|bufê|dr\.?|doutor)$/i;
+// "A Fera Pet Shop" vira "na Fera Pet Shop" (em + a); "O Boticário" vira "no Boticário".
+export function noNaNome(nome) {
+  const m = String(nome || '').trim().match(/^(A|O|As|Os)\s+(.+)$/);
+  if (m) return `${{ A: 'na', O: 'no', As: 'nas', Os: 'nos' }[m[1]]} ${m[2]}`;
+  return `${noNa(nome)} ${nome}`;
+}
+export function noNa(nome) {
+  const primeira = String(nome || '').trim().split(/\s+/)[0].replace(/[^\p{L}.]/gu, '');
+  return MASCULINOS.test(primeira) ? 'no' : 'na';
+}
+
 // Pedido final conforme o tipo de ponto
 function pedido(raiox, curto = false) {
   const cod = raiox?.principal?.codigo;
@@ -44,7 +58,7 @@ function pedido(raiox, curto = false) {
 
 const MODELOS = [
   (e, p, r, rx) => `Oi, tudo bem? Aqui é o ${r}, da Olorin, agência de marketing aqui de Curitiba. Dei uma olhada em ${e.n} e vi um ponto que dá pra arrumar rápido: ${p}. ${pedido(rx)} 1) pode 2) agora não\n\n${SAIR}`,
-  (e, p, r, rx) => `Olá! Sou o ${r}, da Olorin, uma agência de marketing de Curitiba. Pesquisando empresas de ${seg(e.s)} aqui da região, cheguei em ${e.n}. Um ponto que dá pra arrumar rápido: ${p}. ${pedido(rx, true)} 1) quero 2) agora não\n\n${SAIR}`,
+  (e, p, r, rx) => `Olá! Sou o ${r}, da Olorin, uma agência de marketing de Curitiba. Pesquisando empresas de ${seg(e.s)} aqui da região, cheguei ${noNaNome(e.n)}. Um ponto que dá pra arrumar rápido: ${p}. ${pedido(rx, true)} 1) quero 2) agora não\n\n${SAIR}`,
   (e, p, r, rx) => `Oi! Aqui é o ${r}, da agência Olorin, de Curitiba. Reparei numa coisa sobre ${e.n}: ${p}. Dá pra resolver sem complicação. ${pedido(rx)} 1) pode 2) não precisa\n\n${SAIR}`,
   (e, p, r, rx) => `${saudacao()}! Me chamo ${r}, sou da Olorin, agência de marketing aqui de Curitiba. Fiz uma checagem rápida de ${e.n} e anotei um ponto: ${p}. ${pedido(rx)} 1) pode 2) agora não\n\n${SAIR}`,
 ];
