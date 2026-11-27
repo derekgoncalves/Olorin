@@ -1,11 +1,12 @@
 // Fila diária da prospecção semiautomática no WhatsApp comum (segundo chip).
-// O sistema escolhe as empresas, faz o Raio-X do site e escreve a mensagem;
+// O sistema escolhe as empresas, alterna 3 abordagens sem apontar defeito
+// (o Raio-X do site fica só como nota interna) e escreve a mensagem;
 // o Derek só toca em "Abrir no WhatsApp" e em "Enviei".
 import { config, agoraBR, somarDias, diasEntre } from './config.js';
 import { estado, salvar, registrar, bloqueado, bloquear } from './dados.js';
 import { base, empresa as acharEmpresa } from './base.js';
 import { raioX } from './raiox.js';
-import { primeiraMensagem, CADENCIA, textoEtapa, linkWhatsApp } from './mensagens.js';
+import { primeiraMensagem, CADENCIA, textoEtapa, linkWhatsApp, ABORDAGENS, ORDEM_ABORDAGENS } from './mensagens.js';
 
 export const STATUS = ['Novo', 'Na fila', '1º toque enviado', 'Em conversa', 'Próximo passo aceito',
   'Proposta enviada', 'Fechado', 'Perdido', 'Não contatar', 'Lista de 60 dias', 'Pulado'];
@@ -46,6 +47,13 @@ function candidatas() {
     && (!cfg.bairro || x.b === cfg.bairro));
 }
 
+// A abordagem menos usada até agora vai para a próxima empresa.
+function proximaAbordagem() {
+  const usos = Object.fromEntries(ORDEM_ABORDAGENS.map((a) => [a, 0]));
+  for (const s of Object.values(estado.empresas)) if (s.abordagem in usos) usos[s.abordagem] += 1;
+  return ORDEM_ABORDAGENS.reduce((melhor, a) => (usos[a] < usos[melhor] ? a : melhor), ORDEM_ABORDAGENS[0]);
+}
+
 let montando = null;
 export async function montarFilaHoje() {
   if (montando) return montando;
@@ -59,10 +67,11 @@ export async function montarFilaHoje() {
     let indice = Object.keys(estado.empresas).length;
     for (const e of escolhidas) {
       const rx = await raioX(e);
-      const msg = await primeiraMensagem(e, rx, indice);
+      const abordagem = proximaAbordagem();
+      const msg = await primeiraMensagem(e, abordagem, indice);
       indice += 1;
       estado.empresas[e.id] = {
-        status: 'Na fila', etapa: 1, criado: hoje, inicio: null, proximo: hoje,
+        status: 'Na fila', etapa: 1, criado: hoje, inicio: null, proximo: hoje, abordagem,
         raiox: rx, mensagem: msg.texto, autor: msg.autor, historico: [],
       };
       ja.push(e.id);
@@ -88,6 +97,7 @@ export function cartao(id) {
     link: ehWhats && e.tel ? linkWhatsApp(e.tel, texto) : null,
     ligar: e.tel ? `tel:+${e.tel}` : null,
     pontos: s.raiox?.pontos || [], historico: s.historico, nota: s.nota || '',
+    abordagem: s.abordagem, abordagemNome: ABORDAGENS[s.abordagem]?.nome || '', seguir: ABORDAGENS[s.abordagem]?.seguir || '',
   };
 }
 
@@ -140,6 +150,7 @@ export function acao(id, tipo, extra = {}) {
     case 'status': {
       if (!STATUS.includes(extra.status)) throw new Error('Status inválido');
       s.status = extra.status;
+      if (RESPONDEU.includes(extra.status)) s.respondeu = true;
       anota(`Status: ${extra.status}`);
       if (!ATIVOS_NA_CADENCIA.includes(extra.status)) s.proximo = null;
       if (extra.status === 'Não contatar') bloquear({ telefone: e.tel, email: e.em }, `(${e.n}, pelo painel)`);
@@ -173,7 +184,18 @@ export function placar() {
     fechados: conta('Fechado'),
     naoContatar: estado.naoContatar.telefones.length + estado.naoContatar.emails.length,
     metaHoje: metaDoDia(hoje),
+    abordagens: placarAbordagens(),
   };
+}
+
+// Teste das abordagens: quantas foram enviadas e quantas tiveram resposta
+const RESPONDEU = ['Em conversa', 'Próximo passo aceito', 'Proposta enviada', 'Fechado', 'Perdido'];
+export function placarAbordagens() {
+  return ORDEM_ABORDAGENS.map((a) => {
+    const lista = Object.values(estado.empresas).filter((s) => s.abordagem === a && s.inicio);
+    const responderam = lista.filter((s) => RESPONDEU.includes(s.status) || s.respondeu).length;
+    return { id: a, nome: ABORDAGENS[a].nome, enviadas: lista.length, responderam, taxa: lista.length ? Math.round((responderam / lista.length) * 100) : 0 };
+  });
 }
 
 export function buscar(texto) {

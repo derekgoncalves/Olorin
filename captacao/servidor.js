@@ -58,26 +58,28 @@ function paginaSair(ok) {
 <body><div><h1>${ok ? 'Pronto, você não vai mais receber nossos e-mails.' : 'Link inválido.'}</h1><p>${ok ? 'Desculpe o incômodo. Seu endereço foi para a nossa lista de não contatar.' : 'Responda o e-mail com a palavra SAIR que a gente remove na hora.'}</p><p>Olorin · Curitiba/PR · CNPJ ${config.cnpj}</p></div></body></html>`;
 }
 
-function raioXImpresso(id) {
+// Folheto A4 para a visita: apresenta a Olorin, sem apontar defeito.
+function folhetoImpresso(id) {
   const c = cartao(id);
   if (!c) return null;
   const e = c.empresa;
-  const pontos = c.pontos.slice(0, 2);
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Raio-X ${esc(e.n)}</title>
-<style>@page{size:A4;margin:18mm}body{font-family:system-ui,sans-serif;color:#111}header{border-bottom:6px solid #7E3BED;padding-bottom:12px;margin-bottom:24px}h1{font-size:30px;margin:0}small{color:#555}.ponto{border-left:6px solid #1E065A;padding:12px 16px;margin:18px 0;background:#f4f0ff;font-size:18px}.rodape{margin-top:40px;padding:16px;background:#0b0b0f;color:#fff}.rodape b{color:#ECFF36}</style></head>
-<body onload="window.print()"><header><small>RAIO-X OLORIN</small><h1>${esc(e.n)}</h1><small>${esc([e.b, e.c].filter(Boolean).join(', '))}</small></header>
-<p>Olhamos a presença on-line de ${esc(e.n)} e separamos ${pontos.length || 'alguns'} ponto${pontos.length === 1 ? '' : 's'} que dá pra arrumar rápido:</p>
-${pontos.map((p, i) => `<div class="ponto"><b>${i + 1}.</b> ${esc(p.texto.charAt(0).toUpperCase() + p.texto.slice(1))}.</div>`).join('') || '<div class="ponto">Presença on-line com espaço para ficar mais fácil de achar e de chamar no WhatsApp.</div>'}
-<p>Se quiser, a gente te manda uma proposta de 1 página para resolver, com o que entra, prazo e valor.</p>
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Olorin para ${esc(e.n)}</title>
+<style>@page{size:A4;margin:18mm}body{font-family:system-ui,sans-serif;color:#111}header{border-bottom:6px solid #7E3BED;padding-bottom:12px;margin-bottom:24px}h1{font-size:30px;margin:0}small{color:#555}.item{border-left:6px solid #1E065A;padding:12px 16px;margin:14px 0;background:#f4f0ff;font-size:18px}.rodape{margin-top:40px;padding:16px;background:#0b0b0f;color:#fff}.rodape b{color:#ECFF36}</style></head>
+<body onload="window.print()"><header><small>OLORIN · AGÊNCIA DE MARKETING DIGITAL · CURITIBA</small><h1>Para ${esc(e.n)}</h1><small>${esc([e.b, e.c].filter(Boolean).join(', '))}</small></header>
+<p>A Olorin ajuda empresas aqui da região a receber mais clientes pela internet:</p>
+<div class="item">Site pronto em cerca de 7 dias, com botão de WhatsApp</div>
+<div class="item">Anúncios no Instagram e no Google</div>
+<div class="item">Redes sociais e identidade visual</div>
+<p>Se quiser, a gente te manda uma proposta de 1 página, com o que entra, prazo e valor.</p>
 <div class="rodape"><b>Olorin</b> · agência de marketing digital · Curitiba<br>${esc(config.remetente)} · WhatsApp (41) 99646-0861 · olorin.com.br</div></body></html>`;
 }
 
 function exportarCSV() {
-  const linhas = [['Empresa', 'Segmento', 'Cidade', 'Bairro', 'Celular', 'E-mail', 'Nível', 'Status', 'Etapa', 'Data do 1º toque', 'Próximo toque', 'Ponto principal', 'Nota', 'Histórico']];
+  const linhas = [['Empresa', 'Segmento', 'Cidade', 'Bairro', 'Celular', 'E-mail', 'Nível', 'Status', 'Etapa', 'Data do 1º toque', 'Próximo toque', 'Abordagem', 'Nota', 'Histórico']];
   for (const [id, s] of Object.entries(estado.empresas)) {
     const e = acharEmpresa(id);
     if (!e) continue;
-    linhas.push([e.n, e.s, e.c, e.b, e.tel, e.em, e.nv, s.status, s.etapa, s.inicio || '', s.proximo || '', s.raiox?.principal?.texto || '', s.nota || '', s.historico.map((h) => `${h.quando.slice(0, 10)} ${h.texto}`).join(' | ')]);
+    linhas.push([e.n, e.s, e.c, e.b, e.tel, e.em, e.nv, s.status, s.etapa, s.inicio || '', s.proximo || '', s.abordagem || '', s.nota || '', s.historico.map((h) => `${h.quando.slice(0, 10)} ${h.texto}`).join(' | ')]);
   }
   for (const [id, s] of Object.entries(estado.emails)) {
     const e = acharEmpresa(id);
@@ -113,7 +115,7 @@ async function api(req, res, url) {
   }
   m = p.match(/^\/api\/empresa\/([a-f0-9]+)\/raiox$/);
   if (m) {
-    const pagina = raioXImpresso(m[1]);
+    const pagina = folhetoImpresso(m[1]);
     return pagina ? html(res, 200, pagina) : json(res, 404, { erro: 'não encontrada' });
   }
   if (p === '/api/sugerir' && req.method === 'POST') {

@@ -42,6 +42,7 @@ async function carregarResumo() {
     [p.emConversa, 'em conversa'], [p.proximoPasso, 'próximo passo aceito'],
     [p.propostas, 'propostas'], [p.fechados, 'fechados'],
     [`${resumo.email.enviadosHoje}/${resumo.email.tetoHoje}`, 'e-mails hoje'], [resumo.email.responderam, 'responderam e-mail'],
+    ...(p.abordagens || []).map((a) => [`${a.taxa}%`, `${a.nome}: ${a.responderam} de ${a.enviadas} responderam`]),
   ].map(([n, t]) => `<div><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join('');
   const s = (on, t) => `<span class="sinal ${on ? 'on' : ''}">${t}</span>`;
   $('#sinais').innerHTML = s(resumo.claude, 'Claude') + s(resumo.whatsappApi && resumo.robo, 'Robô WhatsApp') + s(resumo.email.ligado, resumo.email.modoTeste ? 'E-mail (teste)' : 'E-mail');
@@ -60,13 +61,14 @@ function cartaoHTML(c) {
   const principal = [];
   if (c.link) principal.push(`<a class="btn neon" data-abrir href="${esc(c.link)}" target="_blank" rel="noopener">Abrir no WhatsApp</a>`);
   if (c.ligar && /liga/i.test(c.canal || '')) principal.push(`<a class="btn neon" href="${esc(c.ligar)}">Ligar ${esc(e.tel.replace(/^55(\d\d)(\d{5})(\d{4})$/, '($1) $2-$3'))}</a>`);
-  if (c.etapa === 5 && e.nv === 'A') principal.push(`<a class="btn" href="/api/empresa/${c.id}/raiox" target="_blank">Imprimir Raio-X</a>`);
+  if (c.etapa === 5 && e.nv === 'A') principal.push(`<a class="btn" href="/api/empresa/${c.id}/raiox" target="_blank">Imprimir folheto</a>`);
   return `<article class="cartao" data-id="${c.id}">
     <h3>${esc(e.n)}</h3>
     <div class="meta">${esc(e.s)} · ${esc([e.b, e.c].filter(Boolean).join(', '))} · <span class="nivel">Nível ${esc(e.nv)}</span>${e.em ? ` · ${esc(e.em)}` : ''}</div>
     <div class="links">${links}</div>
     <span class="etapa">Etapa ${c.etapa}/6 · ${esc(c.etapaTitulo || '')}</span>
-    ${c.pontos.length ? `<ul class="pontos">${c.pontos.slice(0, 3).map((p) => `<li>${esc(p.texto)}</li>`).join('')}</ul>` : ''}
+    ${c.abordagemNome ? `<div class="meta">Abordagem: <b>${esc(c.abordagemNome)}</b>${c.seguir ? ` · ${esc(c.seguir)}` : ''}</div>` : ''}
+    ${c.pontos.length ? `<details class="pontos"><summary>Notas internas do site (não mandar)</summary><ul>${c.pontos.slice(0, 3).map((p) => `<li>${esc(p.texto)}</li>`).join('')}</ul></details>` : ''}
     ${editavel
     ? `<textarea rows="6" data-msg>${esc(c.texto)}</textarea><div class="meta">${c.autor === 'claude' ? 'Escrita pelo Claude' : c.autor === 'editado' ? 'Editada por você' : 'Modelo pronto do manual'}</div>`
     : `<div class="texto-etapa">${esc(c.texto)}</div>`}

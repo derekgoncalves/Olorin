@@ -8,7 +8,7 @@ import { config, agoraBR, somarDias, diasEntre } from './config.js';
 import { estado, salvar, registrar, bloqueado, bloquear } from './dados.js';
 import { base, empresa as acharEmpresa } from './base.js';
 import { raioX } from './raiox.js';
-import { faixaPara } from './mensagens.js';
+import { faixaPara, daDoNome } from './mensagens.js';
 import { claudeAtivo, perguntar, texto as textoClaude } from './claude.js';
 import { avisar, usarEmail } from './avisos.js';
 import { acao } from './fila.js';
@@ -61,25 +61,24 @@ export function tetoHoje(hoje = agoraBR().data) {
 }
 
 const ASSUNTOS = [
-  (e) => `2 pontos sobre ${e.n}`,
-  (e) => `${e.n}: uma coisa que dá pra arrumar rápido`,
+  (e) => `Uma ideia para ${e.n}`,
   (e) => `Pergunta rápida sobre ${e.n}`,
+  (e) => `${e.n} e o marketing aqui da região`,
 ];
 
+// Sem apontar defeito (pedido do Derek em 27/11/2026): o e-mail fala do
+// cliente da empresa e termina com uma pergunta fácil.
 async function corpoPasso(passo, e, rx) {
-  const p = rx?.pontos || [];
-  const p1 = p[0]?.texto || 'a presença on-line pode ficar mais fácil de achar';
-  const p2 = p[1]?.texto;
-  const { nome, faixa } = faixaPara(p[0]?.produto);
+  const { nome, faixa } = faixaPara(rx?.pontos?.[0]?.produto);
   const r = config.remetente;
   if (passo === 1) {
-    const modelo = `Oi, tudo bem?\n\nAqui é o ${r}, da Olorin, agência de marketing aqui de Curitiba. Dei uma olhada em ${e.n} e vi ${p2 ? '2 pontos' : 'um ponto'} que dá pra arrumar rápido:\n\n- ${p1}${p2 ? `\n- ${p2}` : ''}\n\nPosso te mandar uma proposta de 1 página pra resolver? Se for mais fácil, me chama no WhatsApp: ${linkWhats(e)}`;
-    if (!claudeAtivo() || !p.length) return modelo;
+    const modelo = `Oi, tudo bem?\n\nAqui é o ${r}, da Olorin, agência de marketing aqui de Curitiba. A gente ajuda empresas da região a receber mais clientes pelo Instagram, pelo Google e pelo WhatsApp.\n\nPergunta rápida: hoje a maioria dos clientes ${daDoNome(e.n)} chega por indicação, Instagram ou Google?\n\nSe preferir, me responde no WhatsApp: ${linkWhats(e)}`;
+    if (!claudeAtivo()) return modelo;
     try {
       const resp = await perguntar({
         maxTokens: 1500,
-        system: `Você escreve um e-mail frio curto em nome de ${r}, da Olorin, agência de marketing de Curitiba, para uma empresa que nunca falou com a Olorin. Regras: português do Brasil, simples e educado, até 6 linhas, sem bajular, sem prometer resultado, sem preço. Diga quem escreve, cite SÓ os pontos informados (sem inventar fatos), pergunte se pode mandar uma proposta de 1 página e inclua o link de WhatsApp informado como alternativa. Não escreva assunto nem assinatura nem rodapé. Responda só com o corpo do e-mail.`,
-        messages: [{ role: 'user', content: `Empresa: ${e.n} (${e.s}, ${e.c})\nPontos conferidos:\n- ${p1}${p2 ? `\n- ${p2}` : ''}\nLink de WhatsApp: ${linkWhats(e)}` }],
+        system: `Você reescreve um e-mail frio curto em nome de ${r}, da Olorin, agência de marketing de Curitiba, para uma empresa que nunca falou com a Olorin. Mantenha a ideia e a pergunta do texto-base, com outras palavras. Regras: português do Brasil, simples e educado, até 6 linhas, sem bajular, sem prometer resultado, sem preço, sem apontar defeito ou problema da empresa, sem inventar fatos ou clientes. Mantenha o link de WhatsApp. Não escreva assunto, assinatura nem rodapé. Responda só com o corpo do e-mail.`,
+        messages: [{ role: 'user', content: `Empresa: ${e.n} (${e.s}, ${e.c})\nTexto-base:\n${modelo}` }],
       });
       return textoClaude(resp) || modelo;
     } catch {
@@ -87,9 +86,9 @@ async function corpoPasso(passo, e, rx) {
     }
   }
   if (passo === 2) {
-    return `Oi! Só pra não deixar passar: pra resolver ${p2 ? 'os pontos que comentei' : 'o ponto que comentei'} sobre ${e.n}, ${nome.toLowerCase()} começa em ${faixa}.\n\nQuer que eu te mande a proposta de 1 página? Responder "sim" já basta. Ou, se preferir, me chama no WhatsApp: ${linkWhats(e)}`;
+    return `Oi! Só pra não deixar passar: pra você ter uma referência, ${nome.toLowerCase()} começa em ${faixa}.\n\nQuer que eu te mande uma proposta de 1 página, com o que entra e o prazo? Responder "sim" já basta. Ou, se preferir, me chama no WhatsApp: ${linkWhats(e)}`;
   }
-  return `Oi! Vou parar de escrever pra não incomodar. Se um dia quiser arrumar o que comentei sobre ${e.n}, é só responder este e-mail ou chamar no WhatsApp: ${linkWhats(e)}\n\nSucesso!`;
+  return `Oi! Vou parar de escrever pra não incomodar. Se um dia quiser conversar sobre o marketing ${daDoNome(e.n)}, é só responder este e-mail ou chamar no WhatsApp: ${linkWhats(e)}\n\nSucesso!`;
 }
 
 async function enviar(e, assunto, corpo, emReplyTo) {
@@ -151,11 +150,10 @@ export async function rodadaEmail() {
       const e = acharEmpresa(id);
       if (!e?.em || s.etapa !== CADENCIA_EMAIL_ETAPA || !s.proximo || s.proximo > hoje) continue;
       if (!['1º toque enviado'].includes(s.status) || bloqueado({ email: e.em, telefone: e.tel })) continue;
-      const p = s.raiox?.pontos || [];
-      const { faixa } = faixaPara(p[0]?.produto);
-      const corpo = `Oi, tudo bem? Aqui é o ${config.remetente}, da Olorin, agência de marketing de Curitiba.\n\nTe escrevi no WhatsApp e reforço por aqui. ${p.length > 1 ? 'Dois pontos' : 'Um ponto'} de ${e.n} que dá pra arrumar:\n\n${p.slice(0, 2).map((x) => `- ${x.texto}`).join('\n') || '- a presença on-line pode ficar mais fácil de achar'}\n\nPra resolver, o investimento começa em ${faixa}. Te mando a proposta de 1 página?`;
+      const { nome, faixa } = faixaPara(s.raiox?.pontos?.[0]?.produto);
+      const corpo = `Oi, tudo bem? Aqui é o ${config.remetente}, da Olorin, agência de marketing de Curitiba.\n\nTe escrevi no WhatsApp e reforço por aqui: a gente ajuda empresas da região a receber mais clientes pelo Instagram, pelo Google e pelo WhatsApp. Pra você ter referência, ${nome.toLowerCase()} começa em ${faixa}.\n\nTe mando uma proposta de 1 página?`;
       try {
-        await enviar(e, `2 pontos sobre ${e.n}`, corpo);
+        await enviar(e, `Uma ideia para ${e.n}`, corpo);
         contar(hoje); livre -= 1; feitos += 1;
         acao(id, 'feito', { resultado: 'e-mail enviado pelo sistema' });
       } catch (err) { registrar('erro', `e-mail cadência ${e.em}: ${err.message}`); }

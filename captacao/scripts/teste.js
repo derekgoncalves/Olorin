@@ -87,7 +87,9 @@ try {
   confere(fila.tarefas?.length === 5, `fila de hoje com 5 empresas (ritmo da semana 1): ${fila.tarefas?.length}`);
   const c1 = fila.tarefas[0];
   confere(c1.link?.startsWith('https://wa.me/55') && c1.texto.includes('SAIR'), 'mensagem com link wa.me e saída SAIR');
-  confere(fila.tarefas.every((t) => (t.pontos.length ? t.autor === 'claude' : t.autor === 'modelo')), 'Claude escreve quando há ponto conferido; sem ponto, usa o modelo do manual');
+  confere(fila.tarefas.every((t) => t.autor === 'claude') && new Set(fila.tarefas.map((t) => t.abordagem)).size === 3, 'Claude escreve e as 3 abordagens se alternam');
+  const pl = await (await fetch(`${U}/api/resumo`, { headers: H })).json();
+  confere(pl.placar.abordagens?.length === 3, 'placar por abordagem no painel');
   const textos = new Set(fila.tarefas.map((t) => t.texto));
   confere(textos.size >= 1, 'mensagens geradas');
   const feito = await (await fetch(`${U}/api/empresa/${c1.id}/acao`, { method: 'POST', headers: H, body: JSON.stringify({ tipo: 'feito' }) })).json();
@@ -95,7 +97,7 @@ try {
   const nc = await (await fetch(`${U}/api/empresa/${fila.tarefas[1].id}/acao`, { method: 'POST', headers: H, body: JSON.stringify({ tipo: 'status', status: 'Não contatar' }) })).json();
   confere(nc.cartao.status === 'Não contatar', 'Não contatar');
   const rx = await fetch(`${U}/api/empresa/${c1.id}/raiox`, { headers: H });
-  confere(rx.status === 200 && (await rx.text()).includes('RAIO-X OLORIN'), 'Raio-X para imprimir');
+  confere(rx.status === 200 && (await rx.text()).includes('AGÊNCIA DE MARKETING DIGITAL'), 'folheto para imprimir');
   const exp = await (await fetch(`${U}/api/exportar`, { headers: H })).text();
   confere(exp.split('\n').length >= 3, 'planilha exportada');
 

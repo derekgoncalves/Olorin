@@ -78,7 +78,7 @@ const FERRAMENTAS = [
   },
   {
     name: 'checar_site',
-    description: 'Abre o site informado pelo lead e devolve pontos concretos que dá para melhorar. Use no máximo 1 ou 2 pontos na resposta, com suas palavras e sem exagero.',
+    description: 'Abre o site informado pelo lead e devolve pontos que dá para melhorar. Use SÓ quando a pessoa pedir sua opinião sobre o site dela; nunca aponte defeito sem ela pedir.',
     input_schema: {
       type: 'object',
       properties: { url: { type: 'string' } },
