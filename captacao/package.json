@@ -1,0 +1,20 @@
+{
+  "name": "olorin-captacao",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema de captação da Olorin: fila de WhatsApp semiautomática, agente Claude no WhatsApp oficial e e-mail frio com descadastro.",
+  "type": "module",
+  "main": "servidor.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node servidor.js",
+    "importar": "node scripts/importar-base.js",
+    "offline": "node scripts/gerar-offline.js",
+    "teste": "node scripts/teste.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "imapflow": "^2.12.2",
+    "nodemailer": "^10.6.1"
+  }
+}

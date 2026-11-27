@@ -1,0 +1,79 @@
+{
+  "_leia": "Produtos e faixas que o robô e as mensagens podem citar. Só entram na conversa os que têm \"aprovado\": true. Para liberar um preço novo, troque false por true e reinicie o servidor.",
+  "produtos": [
+    {
+      "nome": "Site completo (pronto em cerca de 7 dias)",
+      "faixa": "a partir de R$ 3.000",
+      "para": "empresa sem site ou com site velho, que não aparece no Google ou não tem botão de WhatsApp",
+      "aprovado": true,
+      "origem": "molde de preços da Olorin; liberado por Derek para anúncio em 03/11/2026"
+    },
+    {
+      "nome": "Loja virtual (e-commerce)",
+      "faixa": "a partir de R$ 10.000",
+      "para": "quem quer vender on-line com carrinho e pagamento",
+      "aprovado": true,
+      "origem": "molde de preços da Olorin"
+    },
+    {
+      "nome": "Gestão de tráfego pago (Meta e Google)",
+      "faixa": "a partir de R$ 1.500 por mês, mais a verba de anúncio",
+      "para": "quem já vende e quer mais clientes chegando pelo anúncio",
+      "aprovado": true,
+      "origem": "molde de preços da Olorin"
+    },
+    {
+      "nome": "Gestão de redes sociais",
+      "faixa": "a partir de R$ 1.500 por mês",
+      "para": "quem quer Instagram ativo sem ter que postar",
+      "aprovado": true,
+      "origem": "molde de preços da Olorin (serviço avulso)"
+    },
+    {
+      "nome": "Gestão mensal de marketing",
+      "faixa": "R$ 3.000 por mês",
+      "para": "quem quer redes, tráfego e acompanhamento juntos",
+      "aprovado": true,
+      "origem": "molde de preços da Olorin"
+    },
+    {
+      "nome": "Identidade visual e impressos",
+      "faixa": "a partir de R$ 800",
+      "para": "empresa nova ou marca desatualizada",
+      "aprovado": true,
+      "origem": "molde de preços da Olorin"
+    },
+    {
+      "nome": "Plano Largada (escopo fechado)",
+      "faixa": "R$ 1.200 por mês",
+      "para": "quem quer começar com redes ou tráfego sem pacote grande",
+      "aprovado": false,
+      "origem": "plano de negócio 2027, proposta aguardando OK do Derek"
+    },
+    {
+      "nome": "Auditoria de anúncios",
+      "faixa": "R$ 500 a R$ 900, uma vez",
+      "para": "quem já anuncia e acha que não dá retorno",
+      "aprovado": false,
+      "origem": "plano de negócio 2027, proposta aguardando OK do Derek"
+    },
+    {
+      "nome": "Máquina de resposta no WhatsApp",
+      "faixa": "R$ 1.500 a R$ 2.500, mais R$ 300 a R$ 500 por mês",
+      "para": "quem recebe mensagem e demora para responder ou perde lead",
+      "aprovado": false,
+      "origem": "plano de negócio 2027, proposta aguardando OK do Derek"
+    },
+    {
+      "nome": "Kit empresa nova",
+      "faixa": "R$ 2.500 a R$ 3.500",
+      "para": "empresa abrindo agora: marca, site simples e perfis",
+      "aprovado": false,
+      "origem": "plano de negócio 2027, proposta aguardando OK do Derek"
+    }
+  ],
+  "portfolio": [
+    "Clientes reais (sem prometer resultado em número): iZETA Educação, Harmonia do Pet, José Anacleto Abduch Santos, National Geographic, Governo do Estado do RS. Natalia também cuida de tráfego pago de clientes como John Deere e Central Sul Móveis. Trabalhos em olorin.com.br/portfolio/"
+  ],
+  "horarioAtendimento": "segunda a sexta, das 8h às 20h"
+}

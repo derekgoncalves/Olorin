@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<title>Captação Olorin</title>
+<link rel="stylesheet" href="/painel/estilo.css">
+</head>
+<body>
+<header class="topo">
+  <div class="marca">OLORIN <span>captação</span></div>
+  <div id="sinais" class="sinais"></div>
+</header>
+
+<nav class="abas" role="tablist">
+  <button data-aba="hoje" class="ativa">Hoje</button>
+  <button data-aba="conversas">Conversas <span id="badge-conv" class="badge" hidden></span></button>
+  <button data-aba="sugerir">Responder</button>
+  <button data-aba="ajustes">Base e ajustes</button>
+</nav>
+
+<main>
+  <section id="aba-hoje" class="aba">
+    <div id="placar" class="placar"></div>
+    <div class="linha">
+      <button id="montar" class="btn neon">Montar fila de hoje</button>
+      <input id="busca" type="search" placeholder="Buscar empresa já trabalhada">
+    </div>
+    <p class="dica">Toque em <b>Abrir no WhatsApp</b> (use o WhatsApp do chip de prospecção), envie e volte aqui para tocar em <b>Feito</b>. Quem responder: marque <b>Respondeu</b> e siga a conversa pelo celular, com ajuda da aba <b>Responder</b>.</p>
+    <div id="tarefas" class="lista"></div>
+  </section>
+
+  <section id="aba-conversas" class="aba" hidden>
+    <p class="dica">Quem escreve para o WhatsApp oficial é atendido pelo Claude. Você recebe aviso no celular quando alguém aceita proposta ou ligação. Responder por aqui pausa o robô por 12 horas naquela conversa.</p>
+    <div class="duas">
+      <div id="lista-conv" class="lista"></div>
+      <div id="conv" class="conv" hidden></div>
+    </div>
+  </section>
+
+  <section id="aba-sugerir" class="aba" hidden>
+    <p class="dica">Alguém respondeu no chip de prospecção? Cole a conversa abaixo e o Claude sugere a próxima mensagem seguindo o manual. Você revisa e envia.</p>
+    <label>Empresa (opcional)<input id="sug-empresa" type="search" placeholder="Nome da empresa"></label>
+    <div id="sug-opcoes" class="opcoes"></div>
+    <label>Conversa copiada do WhatsApp<textarea id="sug-conversa" rows="8" placeholder="Eu: Oi, tudo bem? ...&#10;Cliente: quanto custa?"></textarea></label>
+    <button id="sug-botao" class="btn neon">Sugerir resposta</button>
+    <div id="sug-resultado"></div>
+  </section>
+
+  <section id="aba-ajustes" class="aba" hidden>
+    <div id="resumo-base" class="cartao"></div>
+    <div class="cartao">
+      <h3>Importar a base de empresas</h3>
+      <p class="dica">Use o arquivo <b>base-completa-curitiba-rmc-2026-11-27.csv</b> (ou a lista de 1.000 em .csv). Importar de novo não apaga o que já foi trabalhado.</p>
+      <input id="arquivo" type="file" accept=".csv,text/csv">
+      <button id="importar" class="btn violeta">Importar</button>
+      <p id="import-status" class="dica"></p>
+    </div>
+    <div class="cartao">
+      <h3>Foco da semana</h3>
+      <p class="dica">O manual sugere um segmento por semana: a mensagem e o exemplo de portfólio se repetem e fica mais rápido. Deixe em branco para pegar as melhores de todos.</p>
+      <label>Segmento<select id="cfg-segmento"></select></label>
+      <label>Cidade<select id="cfg-cidade"></select></label>
+      <label>1º dia de envio no chip de prospecção<input id="cfg-inicio" type="date"></label>
+      <label>1º dia de envio de e-mail<input id="cfg-email" type="date"></label>
+      <label>Empresas novas por dia (vazio = ritmo seguro automático: 5, 10, depois 15)<input id="cfg-meta" type="number" min="1" max="15"></label>
+      <button id="salvar-cfg" class="btn violeta">Salvar</button>
+    </div>
+    <div class="cartao">
+      <h3>Planilha e registro</h3>
+      <a class="btn" href="/api/exportar">Baixar planilha (.csv)</a>
+      <details><summary>Últimos eventos</summary><div id="log" class="log"></div></details>
+    </div>
+  </section>
+</main>
+
+<div id="aviso" class="aviso" hidden></div>
+<script src="/painel/app.js"></script>
+</body>
+</html>
